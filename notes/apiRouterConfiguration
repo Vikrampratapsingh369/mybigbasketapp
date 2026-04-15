@@ -1,0 +1,84 @@
+import express, { Request, Response } from "express";
+import { ProductTable } from "../database/schemas/Product";
+
+const apiRouter: express.Router = express.Router();
+
+/*
+    CREATE PRODUCT
+    @usage : Create a Product
+    @url: http://127.0.0.1:5000/api/v1/products/
+    @fields: name, image,price,qty,info
+    @method : POST
+    @access : PUBLIC
+*/
+apiRouter.post('/',(request:express.Request,response:express.Response) =>{
+    response.status(200).json({
+        msg:'Create a new product'
+    })
+});
+
+/*
+    UPDATE PRODUCT
+    @usage : Update a Product
+    @url: http://127.0.0.1:5000/api/v1/products/:productId
+    @fields: name, image,price,qty,info
+    @method : PUT
+    @access : PUBLIC
+*/
+apiRouter.put('/:productId',(request:express.Request,response:express.Response) =>{
+    let{productId} = request.params;
+    response.status(200).json({
+        msg:'Product has been updated successfully.',
+        productId:productId
+    });
+});
+
+/*
+    GET All PRODUCT
+    @usage : GET all Product
+    @url: http://127.0.0.1:5000/api/v1/products/
+    @fields: no-fields
+    @method : GET
+    @access : PUBLIC
+*/
+apiRouter.get('/:productId',(request:express.Request,response:express.Response) =>{
+
+    response.status(200).json({
+        msg:'Get All Products',
+
+    });
+});
+
+
+/*
+    Get Single PRODUCT
+    @usage : Get Single  Product
+    @url: http://127.0.0.1:5000/api/v1/products/:productId
+    @fields: name, image,price,qty,info
+    @method : POST
+    @access : PUBLIC
+*/
+apiRouter.get('/:productId',(request:express.Request,response:express.Response) =>{
+    let{productId} = request.params;
+    response.status(200).json({
+        msg:'Get Product',
+        productId:productId
+    });
+});
+
+/*
+    DELETE A PRODUCT
+    @usage : Delete a  Product
+    @url: http://127.0.0.1:5000/api/v1/products/:productId
+    @fields: name, image,price,qty,info
+    @method : POST
+    @access : PUBLIC
+*/
+apiRouter.delete('/:productId',(request:express.Request,response:express.Response) =>{
+    let{productId} = request.params;
+    response.status(200).json({
+        msg:'Product has been deleted sucessfully',
+        productId:productId
+    });
+});
+export default apiRouter;

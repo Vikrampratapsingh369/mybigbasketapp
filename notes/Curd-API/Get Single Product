@@ -1,0 +1,38 @@
+/**
+ GET SINGLE PRODUCT
+ @url: GET http://127.0.0.1:5000/api/v1/products/:productId
+ @url : http://127.0.0.1:5000/api/v1/products/:productId
+ @method : GET
+ @fields : no-fields
+ @access : PUBLIC
+ */
+apiRouter.get('/:productId', async (request: express.Request, response: express.Response) => {
+    const { productId } = request.params;
+
+    try {
+        const product = await ProductTable.findById(productId);
+
+        // 1. Check if product exists
+        if (!product) {
+            return response.status(404).json({
+                msg: 'Product not found!'
+            });
+        }
+
+        // 2. Return the product
+        return response.status(200).json(product);
+
+    } catch (error: any) {
+        // 3. Handle malformed MongoDB IDs (e.g., "123" instead of a valid hex string)
+        if (error.kind === 'ObjectId') {
+            return response.status(400).json({
+                msg: 'Invalid Product ID format!'
+            });
+        }
+
+        // 4. Handle actual database/connection errors
+        return response.status(500).json({
+            msg: 'Server Error'
+        });
+    }
+});

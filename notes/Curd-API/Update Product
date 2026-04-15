@@ -1,0 +1,38 @@
+/*
+    @usage : Update a Product
+    @url : http://127.0.0.1:5000/api/v1/products/:productId
+    @method : PUT
+    @fields : name , image , price , qty , info
+    @access : PUBLIC
+ */
+apiRouter.put('/:productId', async (request: express.Request, response: express.Response) => {
+    const { productId } = request.params;
+
+    try {
+        const { name, image, price, qty, info } = request.body;
+
+        // Find and update in one go
+        // { new: true } returns the updated document instead of the old one
+        // { runValidators: true } ensures the update follows your Schema rules
+        const updatedProduct = await ProductTable.findByIdAndUpdate(
+            productId,
+            { $set: { name, image, price, qty, info } },
+            { new: true, runValidators: true }
+        );
+
+        if (!updatedProduct) {
+            return response.status(404).json({ msg: 'Product not found!' });
+        }
+
+        return response.status(200).json({
+            msg: 'Product updated successfully',
+            product: updatedProduct
+        });
+
+    } catch (error: any) {
+        if (error.kind === 'ObjectId') {
+            return response.status(400).json({ msg: 'Invalid Product ID format!' });
+        }
+        return response.status(500).json({ msg: 'Server Error' });
+    }
+});

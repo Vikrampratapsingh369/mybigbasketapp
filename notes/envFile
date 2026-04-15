@@ -1,0 +1,17 @@
+EXPRESS_PORT=5000
+EXPRESS_HOST_NAME=127.0.0.1
+MONGO_DB_LOCAL_URL=mongodb://127.0.0.1:27017/big-basket
+
+
+//tsconfig.json
+
+  /* Language and Environment */
+    "target": "es2017",
+
+
+    // Packagae.json
+
+    "main": "server.ts",
+      "scripts": {
+        "start": "nodemon server.ts"
+      },

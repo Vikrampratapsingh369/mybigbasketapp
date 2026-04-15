@@ -1,0 +1,129 @@
+import express, { Request, Response } from "express";
+import { ProductTable } from "../database/schemas/Product";
+import { ProductView } from "../database/models/ProductView";
+
+const apiRouter: express.Router = express.Router();
+
+/**
+ CREATE PRODUCT
+ @url: POST http://127.0.0.1:5000/api/v1/products/
+ */
+apiRouter.post('/', async (request: Request, response: Response) => {
+    try {
+        const { name, image, price, qty, info } = request.body;
+
+        // Check if product already exists
+        const existingProduct = await ProductTable.findOne({ name });
+        if (existingProduct) {
+            return response.status(400).json({
+                errors: [{ msg: "Product already exists." }]
+            });
+        }
+
+        // Create new product
+        const newProduct = new ProductTable({ name, image, price, qty, info });
+        const savedProduct = await newProduct.save();
+
+        return response.status(201).json({
+            msg: "Product successfully created!",
+            product: savedProduct
+        });
+    } catch (error: any) {
+        return response.status(500).json({
+            errors: [{ msg: error.message }]
+        });
+    }
+});
+
+/**
+ GET ALL PRODUCTS
+ @url: GET http://127.0.0.1:5000/api/v1/products/
+ */
+apiRouter.get('/', async (request: Request, response: Response) => {
+    try {
+        const products = await ProductTable.find();
+        return response.status(200).json(products);
+    } catch (error: any) {
+        return response.status(500).json({
+            errors: [{ msg: error.message }]
+        });
+    }
+});
+
+/**
+ GET SINGLE PRODUCT
+ @url: GET http://127.0.0.1:5000/api/v1/products/:productId
+ */
+apiRouter.get('/:productId', async (request: Request, response: Response) => {
+    try {
+        const { productId } = request.params;
+        const product = await ProductTable.findById(productId);
+
+        if (!product) {
+            return response.status(404).json({
+                errors: [{ msg: "Product not found" }]
+            });
+        }
+        return response.status(200).json(product);
+    } catch (error: any) {
+        return response.status(500).json({
+            errors: [{ msg: "Invalid Product ID or Server Error" }]
+        });
+    }
+});
+
+/**
+ UPDATE PRODUCT
+ @url: PUT http://127.0.0.1:5000/api/v1/products/:productId
+ */
+apiRouter.put('/:productId', async (request: Request, response: Response) => {
+    try {
+        const { productId } = request.params;
+        const { name, image, price, qty, info } = request.body;
+
+        const updatedProduct = await ProductTable.findByIdAndUpdate(
+            productId,
+            { $set: { name, image, price, qty, info } },
+            { new: true } // returns the updated document
+        );
+
+        if (!updatedProduct) {
+            return response.status(404).json({ msg: "Product not found" });
+        }
+
+        return response.status(200).json({
+            msg: 'Product has been updated successfully.',
+            product: updatedProduct
+        });
+    } catch (error: any) {
+        return response.status(500).json({
+            errors: [{ msg: error.message }]
+        });
+    }
+});
+
+/**
+ DELETE A PRODUCT
+ @url: DELETE http://127.0.0.1:5000/api/v1/products/:productId
+ */
+apiRouter.delete('/:productId', async (request: Request, response: Response) => {
+    try {
+        const { productId } = request.params;
+        const product = await ProductTable.findByIdAndDelete(productId);
+
+        if (!product) {
+            return response.status(404).json({ msg: "Product not found" });
+        }
+
+        return response.status(200).json({
+            msg: 'Product has been deleted successfully',
+            productId: productId
+        });
+    } catch (error: any) {
+        return response.status(500).json({
+            errors: [{ msg: error.message }]
+        });
+    }
+});
+
+export default apiRouter;

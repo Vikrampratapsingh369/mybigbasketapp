@@ -1,0 +1,84 @@
+npx create-react-app bigbasket-app --template typescript
+cd rigbasket-app
+npm install ajv@latest ajv-keywords@latest
+
+npm starts
+
+Clean the Apps
+
+Install Package
+npm install bootstrap@v5.3.8
+npm i --save @fortawesome/fontawesome-free
+npm install axios @types/axios
+npm install react-router-dom
+npm install --save-dev @types/jquery
+npm install --save @types/react-router-dom
+npm install @reduxjs/toolkit react-redux
+npm install --save-dev @types/redux-logger
+
+
+npm install --save-dev @types/redux-logger
+
+For -----------Redux Setup and Configuration -------------------
+
+npm install @reduxjs/toolkit react-redux
+npm install @types/redux
+npm install @types/react-redux
+npm install @types/redux-devtools-extension
+npm install redux@latest redux-thunk@latest redux-logger@latest
+
+
+For ----------------------backend Databse Setup ------------------------
+
+Create folder in root - any name
+Database/server
+
+Cd server
+Server:- npm init —yes
+Server -> npc tic —init.   Nam install -g typescript
+npm install -g ts-node nodemon
+
+sudo npm install -g ts-node nodemon
+
+npm install --save-dev ts-node nodemon
+
+
+
+install the required packages :
+
+npm install --save-dev ts-node nodemon
+
+@types/node
+express
+mongoose
+dotenv
+cors
+express-validator
+@types/express
+@types/mongoose
+@types/dotenv
+@types/cors
+@types/express-validator
+
+npm install @types/node express mongoose dotenv cors express-validator @types/express @types/mongoose @types/dotenv @types/cors @types/express-validator
+
+
+For--------------App.tsx  Configuration-----------------
+import React from 'react';
+
+import './App.css';
+
+let App: React.FC = () => {
+  return (
+    <h1>Welcome to Arte Craft India</h1>
+
+  );
+}
+
+For ---------------------index.tsx Configuration ------------------
+
+index.tsx
+--------------------
+import 'bootstrap/dist/css/bootstrap.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min';
+import '../node_modules/@fortawesome/fontawesome-free/css/all.css';

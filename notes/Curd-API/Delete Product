@@ -1,0 +1,37 @@
+/**
+ DELETE A PRODUCT
+ @url: DELETE http://127.0.0.1:5000/api/v1/products/:productId
+ */
+apiRouter.delete('/:productId', async (request: Request, response: Response) => {
+    const { productId } = request.params;
+
+    try {
+        // 1. Attempt to find and delete in one operation
+        const product = await ProductTable.findByIdAndDelete(productId);
+
+        // 2. If product is null, it didn't exist in the DB
+        if (!product) {
+            return response.status(404).json({
+                errors: [{ msg: "Product not found" }]
+            });
+        }
+
+        // 3. Success response
+        return response.status(200).json({
+            msg: 'Product has been deleted successfully.'
+        });
+
+    } catch (error: any) {
+        // 4. Handle invalid MongoDB ObjectIds
+        if (error.kind === 'ObjectId') {
+            return response.status(400).json({
+                errors: [{ msg: 'Invalid Product ID format.' }]
+            });
+        }
+
+        // 5. Handle actual Server Errors
+        return response.status(500).json({
+            errors: [{ msg: 'Server Error' }]
+        });
+    }
+});
