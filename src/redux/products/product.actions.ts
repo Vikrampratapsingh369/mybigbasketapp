@@ -30,10 +30,10 @@ export const createProduct = (product:Product , history : any):any => {
             let dataURL: string = 'http://127.0.0.1:5000/api/v1/products/';
             let response = await axios.post(dataURL, product);
             dispatch({type : CREATE_PRODUCT_SUCCESS , payload : response.data});
-            history.push('/products/admin');
+            history('/products/admin');
         }
         catch (error){
-            dispatch({type : CREATE_PRODUCT_FAILURE , payload : {error : error}});
+            dispatch({type : CREATE_PRODUCT_FAILURE , payload : {error : (error as Error).message}});
         }
     };
 };
@@ -47,7 +47,7 @@ export const getAllProducts = () => {
             dispatch({type : GET_ALL_PRODUCTS_SUCCESS , payload : {products : response.data.products}});
         }
         catch (error){
-            dispatch({type : GET_ALL_PRODUCTS_FAILURE, payload : {error : error}});
+            dispatch({type : GET_ALL_PRODUCTS_FAILURE, payload : {error : (error as Error).message}});
         }
     }
 };
@@ -62,7 +62,7 @@ export const deleteProduct = (productId: string) => {
             dispatch(getAllProducts());
         }
         catch (error){
-            dispatch({type : DELETE_PRODUCT_FAILURE, payload : {error : error}});
+            dispatch({type : DELETE_PRODUCT_FAILURE, payload : {error : (error as Error).message}});
         }
     }
 };
@@ -76,7 +76,7 @@ export const getProduct = (productId : string) => {
             dispatch({type : GET_PRODUCT_SUCCESS , payload : {product : response.data.product}});
         }
         catch (error){
-            dispatch({type : GET_PRODUCT_FAILURE, payload : {error : error}});
+            dispatch({type : GET_PRODUCT_FAILURE, payload : {error : (error as Error).message}});
         }
     }
 };
@@ -98,10 +98,10 @@ export const updateProduct = (product:Product , productId: string,  history : an
             let dataURL: string = `http://127.0.0.1:5000/api/v1/products/${productId}`;
             let response = await axios.put(dataURL, product);
             dispatch({type : UPDATE_PRODUCT_SUCCESS , payload : response.data});
-            history.push('/products/admin');
+            history('/products/admin');
         }
         catch (error){
-            dispatch({type : UPDATE_PRODUCT_FAILURE , payload : {error : error}});
+            dispatch({type : UPDATE_PRODUCT_FAILURE , payload : {error : (error as Error).message}});
         }
     };
 };

@@ -76,7 +76,7 @@ apiRouter.get('/:productId', async (request: express.Request, response: express.
         }
 
         // 2. Return the product
-        return response.status(200).json(product);
+        return response.status(200).json({ product });
 
     } catch (error: any) {
         // 3. Handle malformed MongoDB IDs (e.g., "123" instead of a valid hex string)

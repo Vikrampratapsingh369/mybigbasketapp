@@ -1,9 +1,10 @@
-import React, {useEffect} from 'react';
+import React, { useEffect, useState } from 'react';
 import {NavLink} from "react-router-dom";
 import * as productActions from '../../redux/products/product.actions';
 import * as productReducer from '../../redux/products/product.reducer';
 import {useDispatch , useSelector} from "react-redux";
 import Spinner from "../layout/Spinner";
+import { AppDispatch } from '../../redux/store';
 
 interface IProps{}
 interface IState{
@@ -11,9 +12,10 @@ interface IState{
 }
 
 let ProductAdmin:React.FC<IProps> = ({}) => {
-    let dispatch = useDispatch();
+    let dispatch = useDispatch<AppDispatch>();
+    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+    const [deleteTargetName, setDeleteTargetName] = useState<string>('');
 
-    // get the products data from Redux Store
     let productState:productReducer.ProductState = useSelector((store: IState) => {
         return store.productKey;
     });
@@ -24,10 +26,22 @@ let ProductAdmin:React.FC<IProps> = ({}) => {
         dispatch(productActions.getAllProducts());
     }, []);
 
-    let clickDeleteProduct = (productId : string | undefined) => {
-        if(productId){
-            dispatch(productActions.deleteProduct(productId));
+    const clickDeleteProduct = (productId: string | undefined, productName: string | undefined) => {
+        if (productId) {
+            setDeleteTargetId(productId);
+            setDeleteTargetName(productName || 'this product');
         }
+    };
+
+    const confirmDelete = () => {
+        if (deleteTargetId) {
+            dispatch(productActions.deleteProduct(deleteTargetId));
+        }
+        setDeleteTargetId(null);
+    };
+
+    const cancelDelete = () => {
+        setDeleteTargetId(null);
     };
 
     return(
@@ -76,10 +90,12 @@ let ProductAdmin:React.FC<IProps> = ({}) => {
                                                                 <td>&#8377;{product.price?.toFixed(2)} / Kg</td>
                                                                 <td>{product.qty} kgs</td>
                                                                 <td>
-                                                                    <NavLink to={`/products/${product._id}`} className="btn btn-primary btn-sm">
+                                                                    <NavLink to={`/products/${product._id}`} className="btn btn-primary btn-sm me-1">
                                                                         <i className="fa fa-edit"/>
                                                                     </NavLink>
-                                                                    <button className="btn btn-danger btn-sm" onClick={clickDeleteProduct.bind(this, product._id)}>
+                                                                    <button
+                                                                        className="btn btn-danger btn-sm"
+                                                                        onClick={() => clickDeleteProduct(product._id, product.name)}>
                                                                         <i className="fa fa-trash"/>
                                                                     </button>
                                                                 </td>
@@ -96,6 +112,26 @@ let ProductAdmin:React.FC<IProps> = ({}) => {
                     }
                 </React.Fragment>
             }
+
+            {deleteTargetId && (
+                <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content">
+                            <div className="modal-header bg-danger text-white">
+                                <h5 className="modal-title">Confirm Delete</h5>
+                            </div>
+                            <div className="modal-body">
+                                <p>Are you sure you want to delete <strong>{deleteTargetName}</strong>?</p>
+                                <p className="text-muted mb-0">This action cannot be undone.</p>
+                            </div>
+                            <div className="modal-footer">
+                                <button className="btn btn-secondary btn-sm" onClick={cancelDelete}>Cancel</button>
+                                <button className="btn btn-danger btn-sm" onClick={confirmDelete}>Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </React.Fragment>
     )
 }

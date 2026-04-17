@@ -1,8 +1,10 @@
-import React, { useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom'; // 1. Added useNavigate
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import * as productActions from '../../redux/products/product.actions';
 import * as productReducer from '../../redux/products/product.reducer';
 import { useSelector, useDispatch } from "react-redux";
+import { Product } from './models/Product';
+import { AppDispatch } from '../../redux/store';
 
 interface URLParams {
     productId: string;
@@ -14,14 +16,22 @@ interface IState {
     productKey: productReducer.ProductState;
 }
 
+interface ChangedField {
+    field: string;
+    from: any;
+    to: any;
+}
+
 let EditProduct: React.FC<IProps> = () => {
-    const dispatch = useDispatch();
-    const navigate = useNavigate(); // 2. Use navigate instead of history
-
-    // 3. Cast useParams result to URLParams to ensure productId is treated as a string
+    const dispatch = useDispatch<AppDispatch>();
+    const navigate = useNavigate();
     const { productId } = useParams() as unknown as URLParams;
+    const originalProduct = useRef<Product>({});
+    const capturedForId = useRef<string>('');
+    const [showConfirm, setShowConfirm] = useState(false);
+    const [showNoChange, setShowNoChange] = useState(false);
+    const [changedFields, setChangedFields] = useState<ChangedField[]>([]);
 
-    // get the product information from the REDUX store
     const productState: productReducer.ProductState = useSelector((store: IState) => {
         return store.productKey;
     });
@@ -29,22 +39,60 @@ let EditProduct: React.FC<IProps> = () => {
     const { selectedProduct, loading, errorMessage } = productState;
 
     useEffect(() => {
-        // 4. Guard clause: Only dispatch if productId exists
         if (productId) {
             dispatch(productActions.getProduct(productId));
         }
     }, [productId, dispatch]);
 
+    useEffect(() => {
+        if (selectedProduct?._id === productId && capturedForId.current !== productId) {
+            originalProduct.current = { ...selectedProduct };
+            capturedForId.current = productId;
+        }
+    }, [selectedProduct, productId]);
+
     const updateInputFields = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         dispatch(productActions.updateInputFields(event.target.name, event.target.value));
     };
 
+    const fieldLabels: Record<string, string> = {
+        name: 'Name',
+        image: 'Image',
+        price: 'Price',
+        qty: 'Quantity',
+        info: 'Information',
+    };
+
     const submitUpdateProduct = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        // 5. Pass navigate instead of history (React Router v6+)
-        if (productId && selectedProduct) {
-            dispatch(productActions.updateProduct(selectedProduct, productId, navigate));
+        if (!productId || !selectedProduct) return;
+
+        const fields: ChangedField[] = [];
+        const keys: (keyof Product)[] = ['name', 'image', 'price', 'qty', 'info'];
+        keys.forEach(key => {
+            const orig = String(originalProduct.current[key] ?? '');
+            const curr = String(selectedProduct[key] ?? '');
+            if (orig !== curr) {
+                fields.push({ field: fieldLabels[key] || key, from: orig, to: curr });
+            }
+        });
+
+        if (fields.length === 0) {
+            setShowNoChange(true);
+            return;
         }
+
+        setChangedFields(fields);
+        setShowConfirm(true);
+    };
+
+    const confirmUpdate = () => {
+        setShowConfirm(false);
+        dispatch(productActions.updateProduct(selectedProduct, productId, navigate));
+    };
+
+    const cancelUpdate = () => {
+        setShowConfirm(false);
     };
 
     return (
@@ -64,7 +112,6 @@ let EditProduct: React.FC<IProps> = () => {
                 <div className="container">
                     <div className="row">
                         <div className="col-md-4">
-                            {/* 6. Optional: Show loading state or handle empty selectedProduct */}
                             {loading ? <p>Loading...</p> : (
                                 <div className="card">
                                     <div className="card-header bg-success text-white">
@@ -120,6 +167,62 @@ let EditProduct: React.FC<IProps> = () => {
                     </div>
                 </div>
             </section>
+
+            {showConfirm && (
+                <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content">
+                            <div className="modal-header bg-success text-white">
+                                <h5 className="modal-title">Confirm Update</h5>
+                            </div>
+                            <div className="modal-body">
+                                <p className="mb-2">The following fields will be updated:</p>
+                                <table className="table table-sm table-bordered">
+                                    <thead className="table-light">
+                                        <tr>
+                                            <th>Field</th>
+                                            <th>Old Value</th>
+                                            <th>New Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {changedFields.map((cf, i) => (
+                                            <tr key={i}>
+                                                <td><strong>{cf.field}</strong></td>
+                                                <td className="text-danger">{cf.from}</td>
+                                                <td className="text-success">{cf.to}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div className="modal-footer">
+                                <button className="btn btn-secondary btn-sm" onClick={cancelUpdate}>Cancel</button>
+                                <button className="btn btn-success btn-sm" onClick={confirmUpdate}>Confirm Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {showNoChange && (
+                <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content">
+                            <div className="modal-header bg-warning">
+                                <h5 className="modal-title">Nothing to Change</h5>
+                            </div>
+                            <div className="modal-body">
+                                <p className="mb-0">No fields were modified. Do you want to go back to the Admin page?</p>
+                            </div>
+                            <div className="modal-footer">
+                                <button className="btn btn-secondary btn-sm" onClick={() => setShowNoChange(false)}>Stay</button>
+                                <button className="btn btn-warning btn-sm" onClick={() => navigate('/products/admin')}>Go to Admin</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </React.Fragment>
     );
 };
