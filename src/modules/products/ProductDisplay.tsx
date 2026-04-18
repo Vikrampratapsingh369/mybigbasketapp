@@ -2,6 +2,7 @@ import React, {useEffect} from 'react';
 import * as productActions from '../../redux/products/product.actions';
 import * as productReducer from '../../redux/products/product.reducer';
 import {useDispatch , useSelector} from "react-redux";
+import {AppDispatch} from '../../redux/store';
 import Spinner from "../layout/Spinner";
 
 interface IProps{}
@@ -10,7 +11,7 @@ interface IState{
 }
 
 let ProductDisplay:React.FC<IProps> = ({}) => {
-    let dispatch = useDispatch();
+    let dispatch = useDispatch<AppDispatch>();
 
     // get the products data from Redux Store
     let productState:productReducer.ProductState = useSelector((store: IState) => {
